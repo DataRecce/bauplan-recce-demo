@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
-# ABOUTME: Reads bauplan pipeline Python source files and calls Claude API to generate lineage JSON.
-# ABOUTME: Outputs bauplan_lineage.json with nodes, sources, and parent_map for recce integration.
+# ABOUTME: Reads bauplan pipeline Python source files and calls Claude to generate lineage JSON.
+# ABOUTME: Outputs bauplan_lineage.json with nodes, sources, and parent_map for Recce integration.
 
 import argparse
 import hashlib
 import json
+import subprocess
 import sys
 from pathlib import Path
-
-import anthropic
 
 
 def read_source_files(pipeline_dir: Path) -> list[dict]:
@@ -79,14 +78,18 @@ def generate_lineage(pipeline_dir: str, project_name: str, output: str):
 
     prompt = build_prompt(source_files, project_name)
 
-    client = anthropic.Anthropic()
-    message = client.messages.create(
-        model="claude-sonnet-4-20250514",
-        max_tokens=4096,
-        messages=[{"role": "user", "content": prompt}],
+    print("\nCalling claude -p ...")
+    result = subprocess.run(
+        ["claude", "-p", "--output-format", "text"],
+        input=prompt,
+        capture_output=True,
+        text=True,
     )
+    if result.returncode != 0:
+        print(f"claude -p failed: {result.stderr}", file=sys.stderr)
+        sys.exit(1)
 
-    response_text = message.content[0].text
+    response_text = result.stdout
     lineage = parse_json_response(response_text)
 
     output_path = Path(output)
