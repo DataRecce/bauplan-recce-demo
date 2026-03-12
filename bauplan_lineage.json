@@ -1,0 +1,438 @@
+{
+  "nodes": {
+    "model.engagement_segments.engagement_features": {
+      "name": "engagement_features",
+      "checksum": "24e635c3fdb19efe40398cb9ee52dfa861c1b00bd0976bbbd7c82d1e45c90184",
+      "columns": {
+        "user_id": {
+          "transformation_type": "passthrough",
+          "depends_on": [
+            {
+              "node": "source.engagement_segments.instagram_engagement_data",
+              "column": "user_id"
+            }
+          ],
+          "type": "unknown"
+        },
+        "age": {
+          "transformation_type": "passthrough",
+          "depends_on": [
+            {
+              "node": "source.engagement_segments.instagram_engagement_data",
+              "column": "age"
+            }
+          ],
+          "type": "unknown"
+        },
+        "gender": {
+          "transformation_type": "passthrough",
+          "depends_on": [
+            {
+              "node": "source.engagement_segments.instagram_engagement_data",
+              "column": "gender"
+            }
+          ],
+          "type": "unknown"
+        },
+        "country": {
+          "transformation_type": "passthrough",
+          "depends_on": [
+            {
+              "node": "source.engagement_segments.instagram_engagement_data",
+              "column": "country"
+            }
+          ],
+          "type": "unknown"
+        },
+        "income_level": {
+          "transformation_type": "passthrough",
+          "depends_on": [
+            {
+              "node": "source.engagement_segments.instagram_engagement_data",
+              "column": "income_level"
+            }
+          ],
+          "type": "unknown"
+        },
+        "daily_active_minutes_instagram": {
+          "transformation_type": "passthrough",
+          "depends_on": [
+            {
+              "node": "source.engagement_segments.instagram_engagement_data",
+              "column": "daily_active_minutes_instagram"
+            }
+          ],
+          "type": "unknown"
+        },
+        "sessions_per_day": {
+          "transformation_type": "passthrough",
+          "depends_on": [
+            {
+              "node": "source.engagement_segments.instagram_engagement_data",
+              "column": "sessions_per_day"
+            }
+          ],
+          "type": "unknown"
+        },
+        "posts_created_per_week": {
+          "transformation_type": "passthrough",
+          "depends_on": [
+            {
+              "node": "source.engagement_segments.instagram_engagement_data",
+              "column": "posts_created_per_week"
+            }
+          ],
+          "type": "unknown"
+        },
+        "likes_given_per_day": {
+          "transformation_type": "passthrough",
+          "depends_on": [
+            {
+              "node": "source.engagement_segments.instagram_engagement_data",
+              "column": "likes_given_per_day"
+            }
+          ],
+          "type": "unknown"
+        },
+        "comments_written_per_day": {
+          "transformation_type": "passthrough",
+          "depends_on": [
+            {
+              "node": "source.engagement_segments.instagram_engagement_data",
+              "column": "comments_written_per_day"
+            }
+          ],
+          "type": "unknown"
+        },
+        "dms_sent_per_week": {
+          "transformation_type": "passthrough",
+          "depends_on": [
+            {
+              "node": "source.engagement_segments.instagram_engagement_data",
+              "column": "dms_sent_per_week"
+            }
+          ],
+          "type": "unknown"
+        },
+        "dms_received_per_week": {
+          "transformation_type": "passthrough",
+          "depends_on": [
+            {
+              "node": "source.engagement_segments.instagram_engagement_data",
+              "column": "dms_received_per_week"
+            }
+          ],
+          "type": "unknown"
+        },
+        "average_session_length_minutes": {
+          "transformation_type": "passthrough",
+          "depends_on": [
+            {
+              "node": "source.engagement_segments.instagram_engagement_data",
+              "column": "average_session_length_minutes"
+            }
+          ],
+          "type": "unknown"
+        },
+        "followers_count": {
+          "transformation_type": "passthrough",
+          "depends_on": [
+            {
+              "node": "source.engagement_segments.instagram_engagement_data",
+              "column": "followers_count"
+            }
+          ],
+          "type": "unknown"
+        },
+        "following_count": {
+          "transformation_type": "passthrough",
+          "depends_on": [
+            {
+              "node": "source.engagement_segments.instagram_engagement_data",
+              "column": "following_count"
+            }
+          ],
+          "type": "unknown"
+        },
+        "user_engagement_score": {
+          "transformation_type": "passthrough",
+          "depends_on": [
+            {
+              "node": "source.engagement_segments.instagram_engagement_data",
+              "column": "user_engagement_score"
+            }
+          ],
+          "type": "unknown"
+        },
+        "composite_engagement_score": {
+          "transformation_type": "derived",
+          "depends_on": [
+            {
+              "node": "source.engagement_segments.instagram_engagement_data",
+              "column": "daily_active_minutes_instagram"
+            },
+            {
+              "node": "source.engagement_segments.instagram_engagement_data",
+              "column": "sessions_per_day"
+            },
+            {
+              "node": "source.engagement_segments.instagram_engagement_data",
+              "column": "posts_created_per_week"
+            },
+            {
+              "node": "source.engagement_segments.instagram_engagement_data",
+              "column": "likes_given_per_day"
+            },
+            {
+              "node": "source.engagement_segments.instagram_engagement_data",
+              "column": "comments_written_per_day"
+            },
+            {
+              "node": "source.engagement_segments.instagram_engagement_data",
+              "column": "dms_sent_per_week"
+            }
+          ],
+          "type": "unknown"
+        },
+        "activity_rate": {
+          "transformation_type": "derived",
+          "depends_on": [
+            {
+              "node": "source.engagement_segments.instagram_engagement_data",
+              "column": "likes_given_per_day"
+            },
+            {
+              "node": "source.engagement_segments.instagram_engagement_data",
+              "column": "comments_written_per_day"
+            },
+            {
+              "node": "source.engagement_segments.instagram_engagement_data",
+              "column": "average_session_length_minutes"
+            }
+          ],
+          "type": "unknown"
+        },
+        "dm_send_receive_ratio": {
+          "transformation_type": "derived",
+          "depends_on": [
+            {
+              "node": "source.engagement_segments.instagram_engagement_data",
+              "column": "dms_sent_per_week"
+            },
+            {
+              "node": "source.engagement_segments.instagram_engagement_data",
+              "column": "dms_received_per_week"
+            }
+          ],
+          "type": "unknown"
+        }
+      },
+      "resource_type": "model",
+      "package_name": "engagement_segments"
+    },
+    "model.engagement_segments.user_engagement_segments": {
+      "name": "user_engagement_segments",
+      "checksum": "24e635c3fdb19efe40398cb9ee52dfa861c1b00bd0976bbbd7c82d1e45c90184",
+      "columns": {
+        "user_id": {
+          "transformation_type": "passthrough",
+          "depends_on": [
+            {
+              "node": "model.engagement_segments.engagement_features",
+              "column": "user_id"
+            }
+          ],
+          "type": "unknown"
+        },
+        "age": {
+          "transformation_type": "passthrough",
+          "depends_on": [
+            {
+              "node": "model.engagement_segments.engagement_features",
+              "column": "age"
+            }
+          ],
+          "type": "unknown"
+        },
+        "gender": {
+          "transformation_type": "passthrough",
+          "depends_on": [
+            {
+              "node": "model.engagement_segments.engagement_features",
+              "column": "gender"
+            }
+          ],
+          "type": "unknown"
+        },
+        "country": {
+          "transformation_type": "passthrough",
+          "depends_on": [
+            {
+              "node": "model.engagement_segments.engagement_features",
+              "column": "country"
+            }
+          ],
+          "type": "unknown"
+        },
+        "income_level": {
+          "transformation_type": "passthrough",
+          "depends_on": [
+            {
+              "node": "model.engagement_segments.engagement_features",
+              "column": "income_level"
+            }
+          ],
+          "type": "unknown"
+        },
+        "composite_engagement_score": {
+          "transformation_type": "passthrough",
+          "depends_on": [
+            {
+              "node": "model.engagement_segments.engagement_features",
+              "column": "composite_engagement_score"
+            }
+          ],
+          "type": "unknown"
+        },
+        "user_engagement_score": {
+          "transformation_type": "passthrough",
+          "depends_on": [
+            {
+              "node": "model.engagement_segments.engagement_features",
+              "column": "user_engagement_score"
+            }
+          ],
+          "type": "unknown"
+        },
+        "daily_active_minutes_instagram": {
+          "transformation_type": "passthrough",
+          "depends_on": [
+            {
+              "node": "model.engagement_segments.engagement_features",
+              "column": "daily_active_minutes_instagram"
+            }
+          ],
+          "type": "unknown"
+        },
+        "sessions_per_day": {
+          "transformation_type": "passthrough",
+          "depends_on": [
+            {
+              "node": "model.engagement_segments.engagement_features",
+              "column": "sessions_per_day"
+            }
+          ],
+          "type": "unknown"
+        },
+        "followers_count": {
+          "transformation_type": "passthrough",
+          "depends_on": [
+            {
+              "node": "model.engagement_segments.engagement_features",
+              "column": "followers_count"
+            }
+          ],
+          "type": "unknown"
+        },
+        "following_count": {
+          "transformation_type": "passthrough",
+          "depends_on": [
+            {
+              "node": "model.engagement_segments.engagement_features",
+              "column": "following_count"
+            }
+          ],
+          "type": "unknown"
+        },
+        "engagement_segment": {
+          "transformation_type": "derived",
+          "depends_on": [
+            {
+              "node": "model.engagement_segments.engagement_features",
+              "column": "activity_rate"
+            },
+            {
+              "node": "model.engagement_segments.engagement_features",
+              "column": "dm_send_receive_ratio"
+            },
+            {
+              "node": "model.engagement_segments.engagement_features",
+              "column": "posts_created_per_week"
+            },
+            {
+              "node": "model.engagement_segments.engagement_features",
+              "column": "composite_engagement_score"
+            }
+          ],
+          "type": "unknown"
+        }
+      },
+      "resource_type": "model",
+      "package_name": "engagement_segments"
+    }
+  },
+  "sources": {
+    "source.engagement_segments.instagram_engagement_data": {
+      "name": "instagram_engagement_data",
+      "columns": {
+        "user_id": {
+          "type": "unknown"
+        },
+        "age": {
+          "type": "unknown"
+        },
+        "gender": {
+          "type": "unknown"
+        },
+        "country": {
+          "type": "unknown"
+        },
+        "income_level": {
+          "type": "unknown"
+        },
+        "daily_active_minutes_instagram": {
+          "type": "unknown"
+        },
+        "sessions_per_day": {
+          "type": "unknown"
+        },
+        "posts_created_per_week": {
+          "type": "unknown"
+        },
+        "likes_given_per_day": {
+          "type": "unknown"
+        },
+        "comments_written_per_day": {
+          "type": "unknown"
+        },
+        "dms_sent_per_week": {
+          "type": "unknown"
+        },
+        "dms_received_per_week": {
+          "type": "unknown"
+        },
+        "average_session_length_minutes": {
+          "type": "unknown"
+        },
+        "followers_count": {
+          "type": "unknown"
+        },
+        "following_count": {
+          "type": "unknown"
+        },
+        "user_engagement_score": {
+          "type": "unknown"
+        }
+      },
+      "resource_type": "source"
+    }
+  },
+  "parent_map": {
+    "model.engagement_segments.engagement_features": [
+      "source.engagement_segments.instagram_engagement_data"
+    ],
+    "model.engagement_segments.user_engagement_segments": [
+      "model.engagement_segments.engagement_features"
+    ]
+  }
+}

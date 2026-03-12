@@ -63,6 +63,78 @@ def parse_json_response(response_text: str) -> dict:
     return json.loads(json_str)
 
 
+def normalize_lineage(lineage: dict, project_name: str) -> dict:
+    """Fix known deviations in LLM-generated lineage JSON to match the expected schema."""
+
+    for node_id, node in lineage.get("nodes", {}).items():
+        node.setdefault("resource_type", "model")
+        node.setdefault("package_name", project_name)
+
+        node["columns"] = _normalize_columns(node.get("columns", {}))
+
+        for col_name, col in node["columns"].items():
+            col.setdefault("type", "unknown")
+            col["depends_on"] = [
+                _normalize_dep(dep) for dep in col.get("depends_on", [])
+            ]
+
+    for source_id, source in lineage.get("sources", {}).items():
+        source.setdefault("resource_type", "source")
+
+        source["columns"] = _normalize_columns(source.get("columns", {}))
+
+        for col_name, col in source["columns"].items():
+            col.setdefault("type", "unknown")
+
+    return lineage
+
+
+def _normalize_columns(columns) -> dict:
+    """Convert columns from list format to dict format if needed.
+
+    Handles: list of strings, list of dicts with 'name' key, or already-correct dict.
+    """
+    if not isinstance(columns, list):
+        return columns
+
+    result = {}
+    for item in columns:
+        if isinstance(item, str):
+            result[item] = {"type": "unknown"}
+        elif isinstance(item, dict) and "name" in item:
+            name = item.pop("name")
+            result[name] = item
+        else:
+            # Unknown format -- skip
+            continue
+    return result
+
+
+def _normalize_dep(dep):
+    """Convert a depends_on entry from string format to dict format if needed.
+
+    Handles colon-separated ('node:column') and dot-separated ('type.project.table.column')
+    formats. Dot-separated format is recognized when it has 4+ segments starting with
+    'source' or 'model' -- the last segment is the column, the rest form the node ID.
+    """
+    if isinstance(dep, dict):
+        return dep
+    if not isinstance(dep, str):
+        return dep
+
+    if ":" in dep:
+        node, column = dep.rsplit(":", 1)
+        return {"node": node, "column": column}
+
+    parts = dep.split(".")
+    if len(parts) >= 4 and parts[0] in ("source", "model"):
+        column = parts[-1]
+        node = ".".join(parts[:-1])
+        return {"node": node, "column": column}
+
+    return dep
+
+
 def generate_lineage(pipeline_dir: str, project_name: str, output: str):
     """Main generation flow."""
     pipeline_path = Path(pipeline_dir)
@@ -91,6 +163,7 @@ def generate_lineage(pipeline_dir: str, project_name: str, output: str):
 
     response_text = result.stdout
     lineage = parse_json_response(response_text)
+    lineage = normalize_lineage(lineage, project_name)
 
     output_path = Path(output)
     output_path.write_text(json.dumps(lineage, indent=2))
