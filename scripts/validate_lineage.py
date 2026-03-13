@@ -71,7 +71,7 @@ def validate_against_bauplan(lineage: dict, branch: str, namespace: str = "baupl
         fq_table = f"{namespace}.{table_name}"
         try:
             df = client.query(
-                query=f"SELECT * FROM {fq_table} LIMIT 0",
+                query=f"SELECT * FROM {fq_table} LIMIT 1",
                 ref=branch,
             ).to_pandas()
             actual_columns = set(df.columns)
