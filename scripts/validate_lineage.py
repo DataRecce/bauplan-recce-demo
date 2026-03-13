@@ -50,7 +50,7 @@ def validate_structure(lineage: dict) -> list[str]:
     return errors
 
 
-def validate_against_bauplan(lineage: dict, branch: str) -> list[str]:
+def validate_against_bauplan(lineage: dict, branch: str, namespace: str = "bauplan") -> list[str]:
     """Check that table names and columns match actual bauplan schemas."""
     errors = []
     warnings = []
@@ -68,9 +68,10 @@ def validate_against_bauplan(lineage: dict, branch: str) -> list[str]:
         if not table_name:
             continue
 
+        fq_table = f"{namespace}.{table_name}"
         try:
             df = client.query(
-                query=f"SELECT * FROM {table_name} LIMIT 0",
+                query=f"SELECT * FROM {fq_table} LIMIT 0",
                 ref=branch,
             ).to_pandas()
             actual_columns = set(df.columns)
@@ -85,7 +86,7 @@ def validate_against_bauplan(lineage: dict, branch: str) -> list[str]:
                 errors.append(f"{node_id}: columns in lineage but not in bauplan: {extra}")
 
         except Exception as e:
-            errors.append(f"{node_id}: cannot query table '{table_name}' on branch '{branch}': {e}")
+            errors.append(f"{node_id}: cannot query table '{fq_table}' on branch '{branch}': {e}")
 
     return errors + [f"WARNING: {w}" for w in warnings]
 
@@ -95,6 +96,7 @@ def main():
     parser = argparse.ArgumentParser(description="Validate bauplan lineage JSON")
     parser.add_argument("lineage_file", help="Path to bauplan_lineage.json")
     parser.add_argument("--branch", default="main", help="Bauplan branch to validate against")
+    parser.add_argument("--namespace", default="bauplan", help="Bauplan namespace for table queries")
     parser.add_argument("--skip-bauplan", action="store_true", help="Skip bauplan schema validation")
     args = parser.parse_args()
 
@@ -117,7 +119,7 @@ def main():
     # Bauplan schema validation
     if not args.skip_bauplan:
         print(f"\n=== Bauplan schema validation (branch: {args.branch}) ===")
-        schema_errors = validate_against_bauplan(lineage, args.branch)
+        schema_errors = validate_against_bauplan(lineage, args.branch, args.namespace)
         if schema_errors:
             for e in schema_errors:
                 print(f"  {e}")
