@@ -66,16 +66,22 @@ def parse_json_response(response_text: str) -> dict:
 def normalize_lineage(lineage: dict, project_name: str) -> dict:
     """Fix known deviations in LLM-generated lineage JSON to match the expected schema."""
 
+    parent_map = lineage.get("parent_map", {})
+
     for node_id, node in lineage.get("nodes", {}).items():
         node.setdefault("resource_type", "model")
         node.setdefault("package_name", project_name)
 
         node["columns"] = _normalize_columns(node.get("columns", {}))
 
+        parents = parent_map.get(node_id, [])
+        default_parent = parents[0] if len(parents) == 1 else None
+
         for col_name, col in node["columns"].items():
             col.setdefault("type", "unknown")
             col["depends_on"] = [
-                _normalize_dep(dep) for dep in col.get("depends_on", [])
+                _normalize_dep(dep, default_parent)
+                for dep in col.get("depends_on", [])
             ]
 
     for source_id, source in lineage.get("sources", {}).items():
@@ -110,12 +116,12 @@ def _normalize_columns(columns) -> dict:
     return result
 
 
-def _normalize_dep(dep):
+def _normalize_dep(dep, default_parent=None):
     """Convert a depends_on entry from string format to dict format if needed.
 
-    Handles colon-separated ('node:column') and dot-separated ('type.project.table.column')
-    formats. Dot-separated format is recognized when it has 4+ segments starting with
-    'source' or 'model' -- the last segment is the column, the rest form the node ID.
+    Handles colon-separated ('node:column'), dot-separated ('type.project.table.column'),
+    and bare column name formats. Bare column names are resolved using default_parent
+    when the node has exactly one parent in the parent_map.
     """
     if isinstance(dep, dict):
         return dep
@@ -131,6 +137,10 @@ def _normalize_dep(dep):
         column = parts[-1]
         node = ".".join(parts[:-1])
         return {"node": node, "column": column}
+
+    # Bare column name -- resolve using the node's parent
+    if default_parent and "." not in dep:
+        return {"node": default_parent, "column": dep}
 
     return dep
 
