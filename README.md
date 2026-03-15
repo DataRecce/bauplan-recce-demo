@@ -28,45 +28,36 @@ python ingest_instagram_data.py
 
 This creates the `bauplan.instagram_engagement_data` table (~1.5M rows, 58 columns) on an isolated branch, validates it's non-empty, and leaves the branch open for inspection. Follow the printed instructions to merge to main.
 
-## Stage 1: Engagement Segmentation Pipeline
+## Stage 2: Bot Detection
 
-This stage adds a two-model pipeline that segments Instagram users by engagement level:
+This stage adds bot detection to the engagement segmentation pipeline. Users exhibiting 2+ of 3 bot-like signals are classified as **Bot** before the remaining users are segmented by engagement percentiles.
 
-```
-[instagram_engagement_data] → [engagement_features] → [user_engagement_segments]
-```
+### Bot detection signals
 
-- **`engagement_features`** — Computes a composite engagement score from activity, interaction, and reach signals
-- **`user_engagement_segments`** — Classifies users into 4 segments by percentile thresholds:
-  - **Power User** (top 10%), **Active** (next 30%), **Casual** (next 40%), **Dormant** (bottom 20%)
+| Signal | Metric | Threshold |
+|--------|--------|-----------|
+| High activity rate | (likes + comments) / active minutes | > 95th percentile |
+| High DM send ratio | DMs sent / DMs received | > 95th percentile |
+| High post frequency | Posts created per week | > 95th percentile |
 
-### Run the pipeline
+### Changes from Stage 1
 
-```bash
-cd engagement-pipeline
-bauplan checkout -b <username>.engagement-segments
-bauplan run --ref <username>.engagement-segments
-```
+- **`engagement_features`** now computes `activity_rate` and `dm_send_receive_ratio` as additional columns, pulling in `dms_received_per_week` and `average_session_length_minutes` from the source
+- **`user_engagement_segments`** classifies bots first, then applies percentile-based segmentation to non-bot users only
 
 ### Results
 
-| Segment | Users | Avg Score | Avg Daily Minutes |
-|---------|------:|----------:|------------------:|
-| Power User | 154,947 | 532.1 | 374.5 min |
-| Active | 464,331 | 397.3 | 273.4 min |
-| Casual | 619,346 | 239.5 | 153.1 min |
-| Dormant | 309,272 | 96.4 | 37.4 min |
+| Segment | Users | Avg Score | Notes |
+|---------|------:|----------:|-------|
+| Power User | 154,001 | 528.7 | |
+| Bot | 9,094 | 513.0 | 69% were previously Power Users |
+| Active | 461,696 | 395.5 | |
+| Casual | 615,618 | 238.5 | |
+| Dormant | 307,487 | 96.1 | |
 
----
+### Comparing with Recce
 
-## Prompt: Stage 2
-
-> We want to detect bots as an additional segment. Use these bot signals:
-> - Abnormally high activity rate (likes + comments per minute of active time)
-> - Very high DM send-to-receive ratio
-> - Extremely high posts per week relative to session length
->
-> Flag users meeting 2+ of 3 signals as Bot before applying the engagement percentile segmentation.
+Use `bauplan_lineage.json` (current) and `bauplan_lineage_base.json` (stage-1 baseline) to compare column-level lineage changes between stages with Recce.
 
 ## Lineage Tools
 
